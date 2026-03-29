@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rishi Odyssey 🎮 Multiplayer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+  <div id="app" class="app-container">
+    
+    <!-- ================= AUTHENTICATION VIEW ================= -->
+    <div id="auth-view" class="view-section active">
+      <div class="auth-card glass-panel">
+        <h1 class="logo-title">RISHI ODYSSEY <br><span class="subtitle">Multiplayer Edition</span></h1>
+        
+        <div class="auth-tabs">
+          <button id="tab-login" class="auth-tab active">Login</button>
+          <button id="tab-register" class="auth-tab">Register</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form active">
+          <div class="input-group">
+            <label>Username</label>
+            <input type="text" id="login-username" required autocomplete="off">
+          </div>
+          <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="login-password" required autocomplete="off">
+          </div>
+          <button type="submit" class="btn-primary">ENTER ODYSSEY</button>
+          <p id="login-error" class="error-msg"></p>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="auth-form">
+          <div class="input-group">
+            <label>Choose a Username</label>
+            <input type="text" id="register-username" required autocomplete="off">
+          </div>
+          <div class="input-group">
+            <label>Create a Password</label>
+            <input type="password" id="register-password" required autocomplete="off">
+          </div>
+          <button type="submit" class="btn-primary">CREATE ACCOUNT</button>
+          <p id="register-error" class="error-msg"></p>
+        </form>
+
+      </div>
+    </div>
+
+    <!-- ================= ONBOARDING VIEW ================= -->
+    <div id="onboarding-view" class="view-section hidden">
+      <div class="onboarding-card glass-panel">
+        <h2>Welcome to the Odyssey, <span id="onboarding-user">Player</span>!</h2>
+        <p class="section-subtitle">Let's craft your personal journey.</p>
+        
+        <div class="onboarding-step">
+          <h3>1. Choose Your Challenge Duration</h3>
+          <div class="duration-options">
+            <label class="duration-card"><input type="radio" name="duration" value="30" checked> 30 Days</label>
+            <label class="duration-card"><input type="radio" name="duration" value="60"> 60 Days</label>
+            <label class="duration-card"><input type="radio" name="duration" value="90"> 90 Days</label>
+          </div>
+        </div>
+
+        <div class="onboarding-step">
+          <h3>2. Select Your Interests (Pick at least 4)</h3>
+          <p class="instructions-sub">Your daily calendar and missions will be specifically generated based on these choices.</p>
+          <div class="category-grid" id="category-selection-grid">
+            <!-- JS populates checkboxes -->
+          </div>
+          <p id="category-error" class="error-msg"></p>
+        </div>
+
+        <button id="start-odyssey-btn" class="btn-primary btn-large">GENERATE MY DASHBOARD</button>
+      </div>
+    </div>
+
+    <!-- ================= DASHBOARD VIEW ================= -->
+    <div id="dashboard-view" class="view-section hidden">
+      
+      <!-- TOP NAVBAR -->
+      <header class="topbar glass-panel">
+        <div class="profile-section">
+          <div class="avatar-container" id="avatar-icon">🧑‍🚀</div>
+          <div class="profile-details">
+            <h1 class="player-name" id="dashboard-username">PLAYER</h1>
+            <div class="level-badge" id="level-display">Level 1: Beginner</div>
+          </div>
+        </div>
+        
+        <div class="xp-section">
+          <div class="xp-info">
+            <span class="xp-label">XP</span>
+            <span class="xp-value" id="xp-text">0 / 200</span>
+          </div>
+          <div class="xp-bar-container">
+            <div class="xp-bar-fill" id="xp-fill"></div>
+          </div>
+        </div>
+        
+        <button id="logout-btn" class="btn-secondary">Logout</button>
+      </header>
+
+      <main class="main-layout">
+        <!-- LEFT COLUMN: COMBAT LOOP -->
+        <section class="combat-loop ui-section">
+          <h2 class="section-title">🌀 Daily Flow</h2>
+          <div class="loop-grid">
+            <div class="loop-card phase-morning">
+              <div class="phase-icon">🌅</div>
+              <h3>Morning Flow (08:00–10:00)</h3>
+              <ul id="loop-morning"><li>Practice chosen skills</li><li>Tech/Science videos (30m)</li></ul>
+            </div>
+            <div class="loop-card phase-creator">
+              <div class="phase-icon">☀️</div>
+              <h3>Creator Phase (11:00–14:00)</h3>
+              <ul id="loop-creator"><li>Build projects</li><li>Record progress</li></ul>
+            </div>
+            <div class="loop-card phase-recharge">
+              <div class="phase-icon">🔋</div>
+              <h3>Recharge (14:00–16:00)</h3>
+              <ul id="loop-recharge"><li>Lunch & Rest</li><li>Max 1 hr screen time</li></ul>
+            </div>
+            <div class="loop-card phase-evening">
+              <div class="phase-icon">🌆</div>
+              <h3>Evening (16:30–19:30)</h3>
+              <ul id="loop-evening"><li>Outdoor / Social</li><li>Hobby development</li></ul>
+            </div>
+            <div class="loop-card phase-night">
+              <div class="phase-icon">🌙</div>
+              <h3>Night (20:00–21:30)</h3>
+              <ul id="loop-night"><li>Family time</li><li>Shutdown routine</li></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN -->
+        <div class="right-column">
+          <!-- MAP & BADGES -->
+          <section class="progression-system ui-section">
+            <div class="map-container glass-panel">
+              <h2 class="section-title">🗺️ Odyssey Map</h2>
+              <div class="map-path" id="map-path"></div>
+            </div>
+            <div class="badges-container glass-panel">
+              <h2 class="section-title">🏆 Badge Vault</h2>
+              <div class="badge-grid" id="badge-grid"></div>
+            </div>
+          </section>
+
+          <!-- ACCOMPLISHMENTS GALLERY -->
+          <section class="accomplishments-system ui-section glass-panel">
+            <h2 class="section-title">📸 Accomplishments Gallery</h2>
+            <p class="section-subtitle">Photographic proof of your completed missions.</p>
+            <div class="gallery-grid" id="gallery-grid">
+              <!-- JS populates images here -->
+            </div>
+          </section>
+
+          <!-- MISSION DATA SHEETS -->
+          <section class="mission-sheets ui-section">
+            <h2 class="section-title">⚔️ Tailored Missions</h2>
+            <p class="section-subtitle">Missions generated based on your interests.</p>
+            <div class="mission-carousel" id="mission-carousel"></div>
+          </section>
+
+          <!-- CALENDAR SYSTEM -->
+          <section class="calendar-system ui-section glass-panel">
+            <h2 class="section-title">📅 <span id="calendar-title-days">XX</span>-Day Mission Log</h2>
+            <div class="calendar-legend" id="calendar-legend">
+              <!-- Dynamically populated based on interests -->
+            </div>
+            <div class="calendar-scroll-area">
+              <div class="calendar-grid" id="calendar-grid"></div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- TERMINAL -->
+      <footer class="mission-log terminal-panel" id="mission-log-panel">
+        <div class="log-header">
+          <span class="terminal-title">📜 <span id="log-username">PLAYER</span>'S ACTIVITY LOG_</span>
+          <button id="clear-log-btn" class="log-btn">Clear</button>
+        </div>
+        <div class="log-entries" id="log-entries"></div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- UPLOAD MODAL -->
+  <div class="modal-overlay" id="upload-modal">
+    <div class="modal-card glass-panel">
+      <h2 id="modal-title">Mission Complete!</h2>
+      <p class="section-subtitle" style="margin-top: 10px;">Optional: Upload a photo of your accomplishment.</p>
+      
+      <div class="upload-area" id="upload-area">
+        <span class="upload-icon">📷</span>
+        <span class="upload-text">Click to choose an image</span>
+        <input type="file" id="mission-photo-upload" accept="image/*" style="display:none;">
+      </div>
+      <img id="upload-preview" class="upload-preview hidden" src="">
+      
+      <div class="modal-actions">
+        <button id="modal-cancel-btn" class="btn-secondary">Cancel</button>
+        <button id="modal-complete-btn" class="btn-primary">Complete Mission</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bg-music" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_2d83ab9a47.mp3?filename=uplifting-electronic-105151.mp3" loop preload="auto"></audio>
+  
+  <script src="missions.js"></script>
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

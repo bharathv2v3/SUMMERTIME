@@ -90,8 +90,10 @@ function renderMissions() {
   container.innerHTML = '';
   
   // Only show missions for categories the user selected
-  const userCats = profile.settings.categories;
-  const filteredMissions = ALL_MISSIONS.filter(m => userCats.includes(m.category));
+  const userCats = profile.settings.categories || [];
+  if (!profile.customMissions) profile.customMissions = [];
+  const combinedMissions = [...ALL_MISSIONS, ...profile.customMissions];
+  const filteredMissions = combinedMissions.filter(m => userCats.includes(m.category));
   
   // Optional: Shuffle the array so users see different missions when reloading
   const shuffled = filteredMissions.sort(() => 0.5 - Math.random());
@@ -198,15 +200,26 @@ function renderCalendar() {
   grid.innerHTML = '';
   
   const totalDays = profile.settings.duration || 30;
-  const userCats = profile.settings.categories;
+  const activeCats = profile.settings.categories || [];
   
-  // Set rows dynamically based on selected categories (flex wrap is handled in css, but let's size the box)
-  grid.style.gridTemplateRows = `repeat(${Math.ceil(userCats.length / 2)}, 1fr)`;
+  // Collect all unique categories the user has ever completed
+  const allCompletedCats = new Set();
+  if (profile.completedMissions) {
+    for (const day in profile.completedMissions) {
+      profile.completedMissions[day].forEach(c => allCompletedCats.add(c));
+    }
+  }
+  
+  // The categories to display: active categories + any inactive categories that have completions
+  const displayCats = Array.from(new Set([...activeCats, ...allCompletedCats]));
+  
+  // Set rows dynamically based on display categories
+  grid.style.gridTemplateRows = `repeat(${Math.ceil(displayCats.length / 2)}, 1fr)`;
   
   for (let i = 0; i < totalDays; i++) {
     const dayBox = document.createElement('div');
     dayBox.className = 'cal-day-box';
-    if(userCats.length > 5) dayBox.style.width = '60px'; // Grow to fit toggles
+    if(displayCats.length > 5) dayBox.style.width = '60px'; // Grow to fit toggles
     
     const dayTitle = document.createElement('div');
     dayTitle.className = 'cal-day-title';
@@ -216,26 +229,38 @@ function renderCalendar() {
     const togglesGrid = document.createElement('div');
     togglesGrid.className = 'cal-toggles';
     
-    // Only generate buttons for selected categories
-    userCats.forEach(cat => {
+    displayCats.forEach(cat => {
       const btn = document.createElement('button');
       btn.className = `toggle-btn`;
       btn.title = `Toggle ${cat} XP (Day ${i+1})`;
       btn.dataset.category = cat;
       
       const col = getCategoryColor(cat);
-      // Hover effects via JS inline logic since css is dynamic
-      btn.addEventListener('mouseenter', () => btn.style.borderColor = col);
-      btn.addEventListener('mouseleave', () => { if(!btn.classList.contains('active')) btn.style.borderColor = 'rgba(255,255,255,0.1)' });
+      const isActiveInterest = activeCats.includes(cat);
+      
+      if (isActiveInterest) {
+        btn.addEventListener('mouseenter', () => btn.style.borderColor = col);
+        btn.addEventListener('mouseleave', () => { if(!btn.classList.contains('active')) btn.style.borderColor = 'rgba(255,255,255,0.1)' });
+      } else {
+        // Gray out if it's an inactive interest
+        btn.style.opacity = '0.3';
+        btn.title = `${cat} (Inactive) - Does not count towards XP`;
+      }
       
       // Preset
       if (profile.completedMissions[i] && profile.completedMissions[i].includes(cat)) {
         btn.classList.add('active');
-        btn.style.background = col;
-        btn.style.borderColor = col;
+        btn.style.background = isActiveInterest ? col : '#555';
+        btn.style.borderColor = isActiveInterest ? col : '#555';
       }
       
-      btn.addEventListener('click', () => handleToggle(i, cat, btn, col));
+      btn.addEventListener('click', () => {
+        if (isActiveInterest) {
+          handleToggle(i, cat, btn, col);
+        } else {
+           alert('This interest is currently inactive. Edit your interests to re-enable it.');
+        }
+      });
       togglesGrid.appendChild(btn);
     });
     
@@ -342,6 +367,143 @@ function setupModalListeners() {
     commitMission();
     closeModal();
   };
+
+  // Edit Interests Listeners
+  const editBtn = document.getElementById('edit-interests-btn');
+  if (editBtn) editBtn.onclick = openEditInterestsModal;
+  
+  const editCancelBtn = document.getElementById('edit-cancel-btn');
+  if (editCancelBtn) editCancelBtn.onclick = closeEditInterestsModal;
+  
+  const editSaveBtn = document.getElementById('edit-save-btn');
+  if (editSaveBtn) editSaveBtn.onclick = saveEditedInterests;
+
+  // Add Custom Mission Listeners
+  const addMissionBtn = document.getElementById('add-mission-btn');
+  if (addMissionBtn) addMissionBtn.onclick = openAddMissionModal;
+
+  const addMissionCancelBtn = document.getElementById('add-mission-cancel-btn');
+  if (addMissionCancelBtn) addMissionCancelBtn.onclick = closeAddMissionModal;
+
+  const addMissionForm = document.getElementById('custom-mission-form');
+  if (addMissionForm) {
+    addMissionForm.onsubmit = (e) => {
+      e.preventDefault();
+      saveCustomMission();
+    };
+  }
+}
+
+// --- Edit Interests Logic ---
+function openEditInterestsModal() {
+  const grid = document.getElementById('edit-category-grid');
+  grid.innerHTML = '';
+  const userCats = profile.settings.categories || [];
+  
+  CATEGORIES_LIST.forEach(cat => {
+    const icon = CATEGORY_ICONS[cat];
+    const safeCat = cat.replace(/\s+/g, '-').toLowerCase();
+    const isChecked = userCats.includes(cat);
+    
+    const html = `
+      <label>
+        <input type="checkbox" class="edit-cat-checkbox cat-checkbox" value="${cat}" id="editchk-${safeCat}" ${isChecked ? 'checked' : ''}>
+        <div class="cat-label">
+          <div class="icon">${icon}</div>
+          <div class="name">${cat}</div>
+        </div>
+      </label>
+    `;
+    grid.insertAdjacentHTML('beforeend', html);
+  });
+  
+  document.getElementById('edit-category-error').innerText = '';
+  document.getElementById('edit-interests-modal').classList.add('active');
+}
+
+function closeEditInterestsModal() {
+  document.getElementById('edit-interests-modal').classList.remove('active');
+}
+
+function saveEditedInterests() {
+  const selectedCats = [];
+  document.querySelectorAll('.edit-cat-checkbox:checked').forEach(cb => {
+    selectedCats.push(cb.value);
+  });
+
+  if (selectedCats.length < 4) {
+    document.getElementById('edit-category-error').innerText = 'Please select at least 4 interests.';
+    return;
+  }
+
+  profile.settings.categories = selectedCats;
+  saveUsersDb();
+  
+  // Re-render dashboard elements
+  renderCalendarLegend();
+  renderCalendar();
+  renderMissions();
+  recalculateXP();
+  
+  addLog(`Updated interests. Set to ${selectedCats.length} focuses.`);
+  closeEditInterestsModal();
+}
+
+// --- Add Custom Mission Logic ---
+function openAddMissionModal() {
+  const select = document.getElementById('custom-mission-cat');
+  select.innerHTML = '';
+  
+  const userCats = profile.settings.categories || [];
+  userCats.forEach(cat => {
+    const option = document.createElement('option');
+    option.value = cat;
+    option.text = `${CATEGORY_ICONS[cat]} ${cat}`;
+    select.appendChild(option);
+  });
+
+  if (userCats.length === 0) {
+     const option = document.createElement('option');
+     option.text = "No active categories";
+     select.appendChild(option);
+  }
+
+  document.getElementById('custom-mission-title').value = '';
+  document.getElementById('custom-mission-steps').value = '';
+  document.getElementById('custom-mission-output').value = '';
+
+  document.getElementById('add-mission-modal').classList.add('active');
+}
+
+function closeAddMissionModal() {
+  document.getElementById('add-mission-modal').classList.remove('active');
+}
+
+function saveCustomMission() {
+  const cat = document.getElementById('custom-mission-cat').value;
+  const title = document.getElementById('custom-mission-title').value;
+  const stepsRaw = document.getElementById('custom-mission-steps').value;
+  const output = document.getElementById('custom-mission-output').value;
+
+  if (cat === "No active categories") return;
+
+  const steps = stepsRaw.split(',').map(s => s.trim()).filter(s => s);
+
+  if (!profile.customMissions) profile.customMissions = [];
+
+  profile.customMissions.unshift({
+    category: cat,
+    icon: CATEGORY_ICONS[cat] || '✨',
+    title: title,
+    steps: steps,
+    output: output
+  });
+
+  saveUsersDb();
+  addLog(`Added custom mission: "${title}"`, 'default');
+  
+  renderMissions();
+  closeAddMissionModal();
 }
 
 function openModal(dayIndex, catName, btnEl, hexColor) {
@@ -396,8 +558,13 @@ function recalculateXP() {
   const oldLevel = getLevelFromXP(profile.xp);
   
   let totalXP = 0;
+  const activeCats = profile.settings.categories || [];
   for (const day in profile.completedMissions) {
-    totalXP += (profile.completedMissions[day].length * XP_PER_MISSION);
+    profile.completedMissions[day].forEach(catName => {
+      if (activeCats.includes(catName)) {
+        totalXP += XP_PER_MISSION;
+      }
+    });
   }
   
   profile.xp = totalXP;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rishi Odyssey 🎮 Multiplayer</title>
+  <title>Roboboy Rishi Presents .. SMART SUMMER TIME</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -15,8 +15,9 @@
     
     <!-- ================= AUTHENTICATION VIEW ================= -->
     <div id="auth-view" class="view-section active">
-      <div class="auth-card glass-panel">
-        <h1 class="logo-title">RISHI ODYSSEY <br><span class="subtitle">Multiplayer Edition</span></h1>
+      <div class="auth-split">
+        <div class="auth-card glass-panel">
+          <h1 class="logo-title"><span class="prod-title">Roboboy Rishi Presents ..</span><br>SMART SUMMER TIME</h1>
         
         <div class="auth-tabs">
           <button id="tab-login" class="auth-tab active">Login</button>
@@ -51,6 +52,11 @@
           <p id="register-error" class="error-msg"></p>
         </form>
 
+      </div>
+        <div class="brand-panel glass-panel">
+          <p class="brand-text">This is proudly made by 47Codes . All of the user data will be stored in user machines, no data will be uploaded to any servers. :-)</p>
+          <p class="brand-subtext">This website is powered and presented by <a href="https://www.kalakruthiconstructions.com/" target="_blank">Kalakruthi Constructions</a> . Please visit the site and support us .</p>
+        </div>
       </div>
     </div>
 
@@ -105,7 +111,10 @@
           </div>
         </div>
         
-        <button id="logout-btn" class="btn-secondary">Logout</button>
+        <div class="nav-actions">
+          <button id="edit-interests-btn" class="btn-secondary">⚙️ Interests</button>
+          <button id="logout-btn" class="btn-secondary">Logout</button>
+        </div>
       </header>
 
       <main class="main-layout">
@@ -159,6 +168,7 @@
           <section class="accomplishments-system ui-section glass-panel">
             <h2 class="section-title">📸 Accomplishments Gallery</h2>
             <p class="section-subtitle">Photographic proof of your completed missions.</p>
+            <p class="security-note" style="font-size: 0.8em; color: rgba(255,255,255,0.6); font-style: italic; margin-top: 5px;">These Images are never uploaded to any server . They are stored locally and may be lost if browser is deleted. Maintain the backup by user.</p>
             <div class="gallery-grid" id="gallery-grid">
               <!-- JS populates images here -->
             </div>
@@ -166,7 +176,10 @@
 
           <!-- MISSION DATA SHEETS -->
           <section class="mission-sheets ui-section">
-            <h2 class="section-title">⚔️ Tailored Missions</h2>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h2 class="section-title">⚔️ Tailored Missions</h2>
+              <button id="add-mission-btn" class="btn-secondary" style="padding: 5px 15px; font-size: 0.9em;">➕ Add Mission</button>
+            </div>
             <p class="section-subtitle">Missions generated based on your interests.</p>
             <div class="mission-carousel" id="mission-carousel"></div>
           </section>
@@ -212,6 +225,55 @@
         <button id="modal-cancel-btn" class="btn-secondary">Cancel</button>
         <button id="modal-complete-btn" class="btn-primary">Complete Mission</button>
       </div>
+    </div>
+  </div>
+
+  <!-- EDIT INTERESTS MODAL -->
+  <div class="modal-overlay" id="edit-interests-modal">
+    <div class="modal-card glass-panel" style="max-height: 90vh; overflow-y: auto;">
+      <h2>Edit Interests</h2>
+      <p class="section-subtitle">Update your focus. <strong style="color: #ffaa00;">Notice:</strong> Greyed out categories will not be used for XP calculation!</p>
+      <div class="category-grid" id="edit-category-grid" style="margin-top: 15px;">
+        <!-- JS populates checkboxes -->
+      </div>
+      <p id="edit-category-error" class="error-msg"></p>
+      <div class="modal-actions" style="margin-top: 20px;">
+        <button id="edit-cancel-btn" class="btn-secondary">Cancel</button>
+        <button id="edit-save-btn" class="btn-primary">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD MISSION MODAL -->
+  <div class="modal-overlay" id="add-mission-modal">
+    <div class="modal-card glass-panel">
+      <h2>Create Custom Mission</h2>
+      
+      <form id="custom-mission-form" style="margin-top: 15px;">
+        <div class="input-group">
+          <label>Category</label>
+          <select id="custom-mission-cat" required style="width: 100%; padding: 10px; background: rgba(0,0,0,0.5); color: white; border: 1px solid rgba(255,255,255,0.2); border-radius: 5px; font-family: inherit;">
+             <!-- populated by JS -->
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Title</label>
+          <input type="text" id="custom-mission-title" required autocomplete="off">
+        </div>
+        <div class="input-group">
+          <label>Steps (comma separated)</label>
+          <input type="text" id="custom-mission-steps" required placeholder="e.g. Set up, practice, finish">
+        </div>
+        <div class="input-group">
+          <label>Output Goal</label>
+          <input type="text" id="custom-mission-output" required>
+        </div>
+        
+        <div class="modal-actions" style="margin-top: 20px;">
+          <button type="button" id="add-mission-cancel-btn" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Add Mission</button>
+        </div>
+      </form>
     </div>
   </div>
 

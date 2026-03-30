@@ -87,8 +87,16 @@ body {
 
 /* ================= AUTH VIEW ================= */
 #auth-view { align-items: center; justify-content: center; min-height: 90vh; }
-.auth-card { width: 100%; max-width: 400px; padding: 30px; }
+.auth-split { display: flex; flex-direction: row; gap: 30px; align-items: stretch; justify-content: center; width: 100%; max-width: 900px; }
+.auth-card { width: 100%; max-width: 450px; padding: 30px; flex: 1; }
+.brand-panel { width: 100%; max-width: 450px; padding: 30px; flex: 1; display: flex; flex-direction: column; gap: 20px; justify-content: center; text-align: center; }
+.brand-text { font-size: 1.15rem; line-height: 1.6; color: var(--text-main); font-weight: 600; font-family: var(--font-mono); }
+.brand-subtext { font-size: 0.95rem; line-height: 1.5; color: var(--text-muted); border-top: 1px solid var(--glass-border); padding-top: 20px; }
+.brand-subtext a { color: var(--neon-orange); text-decoration: none; font-weight: bold; transition: 0.2s; }
+.brand-subtext a:hover { text-shadow: 0 0 10px rgba(255, 170, 0, 0.5); }
+
 .logo-title { text-align: center; font-size: 2.5rem; font-weight: 800; background: linear-gradient(to right, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; color: transparent; margin-bottom: 20px;}
+.logo-title .prod-title { font-size: 0.35em; color: var(--text-muted); -webkit-text-fill-color: var(--text-muted); font-weight: 600; letter-spacing: 2px; display: block; margin-bottom: -10px; text-transform: uppercase; }
 .logo-title .subtitle { font-size: 1rem; color: var(--text-muted); -webkit-text-fill-color: var(--text-muted); font-weight: 400; letter-spacing: 3px; }
 
 .auth-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
@@ -130,6 +138,7 @@ body {
 
 /* TOPBAR */
 .topbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; position: sticky; top: 10px; z-index: 100; margin-bottom: 20px;}
+.nav-actions { display: flex; gap: 10px; }
 .profile-section { display: flex; align-items: center; gap: 15px; }
 .avatar-container { font-size: 2.5rem; width: 60px; height: 60px; background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple)); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(0, 240, 255, 0.4); }
 .player-name { font-size: 1.5rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
@@ -240,4 +249,7 @@ body {
 @media (max-width: 1024px) {
   .main-layout { grid-template-columns: 1fr; }
   .progression-system { grid-template-columns: 1fr; }
+  .auth-split { flex-direction: column; align-items: center; }
+  .brand-panel, .auth-card { max-width: 100%; width: 100%; }
+  .xp-section { display: none; } /* Hide XP on very small screens or adjust */
 }
